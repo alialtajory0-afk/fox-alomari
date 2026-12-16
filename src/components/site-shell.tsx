@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Eye } from "lucide-react";
 import type { ReactNode } from "react";
 import bannerAsset from "@/assets/base-banner.jpg.asset.json";
+import emblemAsset from "@/assets/emblem.png.asset.json";
 import type { SheetPage } from "@/lib/sheet-parse";
 
 const tabClass =
@@ -20,12 +21,21 @@ export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactN
             height={632}
             fetchPriority="high"
             decoding="async"
-            className="absolute inset-0 -z-10 size-full object-cover object-bottom"
+            className="absolute inset-0 -z-10 size-full scale-110 object-cover object-bottom blur-sm"
           />
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 bg-linear-to-t from-card via-card/25 via-35% to-transparent"
+            className="absolute inset-0 -z-10 bg-linear-to-t from-card via-background/45 via-35% to-background/45"
           />
+          <div className="pointer-events-none absolute inset-x-0 top-0 bottom-14 -z-10 flex items-center justify-center">
+            <img
+              src={emblemAsset.url}
+              alt="شعار وزارة الدفاع"
+              width={512}
+              height={512}
+              className="emblem-glow size-24 sm:size-36 lg:size-44"
+            />
+          </div>
           <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-4 pb-3 pt-28 sm:px-6 sm:pt-48 lg:pt-60">
             <div className="flex min-w-0 items-center gap-3">
               <img src="/favicon.svg" alt="" width={40} height={40} className="size-10 shrink-0" />

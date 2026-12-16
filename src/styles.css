@@ -163,3 +163,7 @@
     color-scheme: dark;
   }
 }
+
+@utility emblem-glow {
+  filter: drop-shadow(0 0 14px color-mix(in oklab, var(--foreground) 55%, transparent));
+}
