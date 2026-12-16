@@ -1,6 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import {
+  applicationStatusDotTone,
+  applicationStatusTone,
+  isApplicationStatusHeader,
+} from "@/lib/unit-application-status";
 
 import { SheetError, SheetNotFound } from "@/components/sheet-states";
 import { EmptyPage, PageHeading, SiteShell, StatGrid } from "@/components/site-shell";
@@ -8,7 +13,8 @@ import { TableExplorer } from "@/components/table-explorer";
 import { sheetQuery } from "@/lib/sheet-query";
 
 const title = "رموز الوحدات التخصصية | وزارة الدفاع";
-const description = "دليل الوحدات التخصصية وأكواد الديسباتش الميدانية ورموز النداء والقنوات اللاسلكية.";
+const description =
+  "دليل الوحدات التخصصية وأكواد الديسباتش الميدانية ورموز النداء والقنوات اللاسلكية.";
 
 export const Route = createFileRoute("/units")({
   validateSearch: z.object({
@@ -41,7 +47,12 @@ function UnitsPage() {
   const codes = page?.tables[1];
 
   const update = (patch: { q?: string | undefined; unit?: string | undefined }) =>
-    void navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace: true, resetScroll: false });
+    void navigate({
+      to: ".",
+      search: (prev) => ({ ...prev, ...patch }),
+      replace: true,
+      resetScroll: false,
+    });
 
   return (
     <SiteShell tabs={tabs}>
@@ -53,7 +64,9 @@ function UnitsPage() {
           <section className="mt-8">
             {units.title ? <h2 className="mb-1 text-lg font-black">{units.title}</h2> : null}
             {codes ? (
-              <p className="mb-4 text-sm text-muted-foreground">اضغط على أي وحدة لعرض أكوادها في الجدول أسفل الصفحة.</p>
+              <p className="mb-4 text-sm text-muted-foreground">
+                اضغط على أي وحدة لعرض أكوادها في الجدول أسفل الصفحة.
+              </p>
             ) : null}
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {units.rows.map((row) => {
@@ -61,6 +74,11 @@ function UnitsPage() {
                 const code = row[offset] ?? "";
                 const selected = search.unit === code;
                 const count = codes?.rows.filter((item) => item[0] === code).length ?? 0;
+                const applicationColumn = units.headers.findIndex(isApplicationStatusHeader);
+                const applicationHeader =
+                  applicationColumn >= 0 ? units.headers[applicationColumn] : "";
+                const applicationStatus =
+                  applicationColumn >= 0 ? row[applicationColumn] : undefined;
                 return (
                   <li key={code}>
                     <button
@@ -68,29 +86,56 @@ function UnitsPage() {
                       aria-pressed={selected}
                       onClick={() => {
                         update({ unit: selected ? undefined : code });
-                        if (!selected) document.getElementById("codes")?.scrollIntoView({ behavior: "smooth" });
+                        if (!selected)
+                          document.getElementById("codes")?.scrollIntoView({ behavior: "smooth" });
                       }}
                       className={`h-full w-full rounded-md border bg-card p-4 text-start transition-colors hover:border-primary/60 ${
                         selected ? "border-primary" : "border-border"
                       }`}
                     >
                       <span className="flex items-center justify-between gap-3">
-                        <bdi className="rounded-sm bg-accent px-2 py-0.5 font-mono text-sm font-semibold text-primary">{code}</bdi>
-                        {count > 0 ? (
-                          <span className="text-xs text-muted-foreground">
-                            <span className="font-mono font-semibold text-foreground">{count}</span> كود
-                          </span>
-                        ) : null}
+                        <bdi className="rounded-sm bg-accent px-2 py-0.5 font-mono text-sm font-semibold text-primary">
+                          {code}
+                        </bdi>
+                        <span className="flex flex-wrap items-center justify-end gap-2">
+                          {applicationStatus ? (
+                            <span
+                              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-2 py-0.5 text-xs font-semibold ${applicationStatusTone(applicationStatus)}`}
+                            >
+                              <span
+                                className={`size-1.5 rounded-full ${applicationStatusDotTone(applicationStatus)}`}
+                                aria-hidden
+                              />
+                              {applicationHeader}: {applicationStatus}
+                            </span>
+                          ) : null}
+                          {count > 0 ? (
+                            <span className="text-xs text-muted-foreground">
+                              <span className="font-mono font-semibold text-foreground">
+                                {count}
+                              </span>{" "}
+                              كود
+                            </span>
+                          ) : null}
+                        </span>
                       </span>
                       <span className="mt-3 block text-lg font-black">{row[offset + 1]}</span>
-                      <bdi className="block text-right text-xs text-muted-foreground">{row[offset + 2]}</bdi>
+                      <bdi className="block text-right text-xs text-muted-foreground">
+                        {row[offset + 2]}
+                      </bdi>
                       <span className="mt-3 block space-y-1.5 border-t border-border pt-3 text-sm">
-                        {row.slice(offset + 3).map((value, index) => (
-                          <span key={index} className="block">
-                            <span className="block text-xs text-muted-foreground">{units.headers[offset + 3 + index]}</span>
-                            <bdi className="block text-right leading-relaxed">{value}</bdi>
-                          </span>
-                        ))}
+                        {row.slice(offset + 3).map((value, index) => {
+                          const column = offset + 3 + index;
+                          if (column === applicationColumn) return null;
+                          return (
+                            <span key={index} className="block">
+                              <span className="block text-xs text-muted-foreground">
+                                {units.headers[offset + 3 + index]}
+                              </span>
+                              <bdi className="block text-right leading-relaxed">{value}</bdi>
+                            </span>
+                          );
+                        })}
                       </span>
                     </button>
                   </li>
