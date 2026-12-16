@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Plus, X } from "lucide-react";
 
 import { SheetError, SheetNotFound } from "@/components/sheet-states";
 import { EmptyPage, PageHeading, SiteShell, StatGrid } from "@/components/site-shell";
@@ -139,7 +139,62 @@ function ReportSectionTable({ table }: { table: SheetTable }) {
 
 function ReportsView({ page }: { page: SheetPage }) {
   const [expandedReport, setExpandedReport] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [authorized, setAuthorized] = useState(false);
+  const [owner, setOwner] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [editorId, setEditorId] = useState("");
+  const [editorName, setEditorName] = useState("");
+  const [editors, setEditors] = useState<Array<{ id: string; name: string; permission: string }>>(
+    [],
+  );
+  const [saving, setSaving] = useState(false);
+  const [formValues, setFormValues] = useState<Record<string, string>>({});
+  const [result, setResult] = useState("");
   const reportData = groupReportSections(page.tables);
+
+  useEffect(() => {
+    void fetch("/api/auth/discord/session")
+      .then((response) => response.json())
+      .then((data: { authorized?: boolean; owner?: boolean }) => {
+        setAuthorized(Boolean(data.authorized));
+        setOwner(Boolean(data.owner));
+      })
+      .catch(() => setAuthorized(false));
+  }, []);
+
+  const openAdmin = async () => {
+    setAdminOpen(true);
+    try {
+      const response = await fetch("/api/admin/report-editors");
+      const data = (await response.json()) as {
+        records?: Array<{ id: string; name: string; permission: string }>;
+      };
+      setEditors(data.records ?? []);
+    } catch {
+      setEditors([]);
+    }
+  };
+
+  const updateEditor = async (action: "add" | "remove", id: string, name = "") => {
+    const response = await fetch("/api/admin/report-editors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, id, name }),
+    });
+    const data = (await response.json()) as {
+      records?: Array<{ id: string; name: string; permission: string }>;
+      error?: string;
+    };
+    if (!response.ok) throw new Error(data.error || "تعذر تحديث المحررين");
+    setEditors(data.records ?? []);
+  };
+
+  const closeForm = () => {
+    setFormOpen(false);
+    setFormValues({});
+    setResult("");
+  };
 
   if (!reportData) {
     return (
@@ -152,9 +207,214 @@ function ReportsView({ page }: { page: SheetPage }) {
   }
 
   const { table, groups } = reportData;
+  const idColumn = table.headers.findIndex((header) => /رقم التقرير|كود التقرير/.test(header));
+  const fields = table.headers
+    .map((header, index) => ({ header, index }))
+    .filter(({ index }) => index !== idColumn);
+
+  const submitReport = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSaving(true);
+    setResult("");
+    try {
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pageName: page.name, values: formValues }),
+      });
+      const data = (await response.json()) as { id?: string; error?: string };
+      if (!response.ok) throw new Error(data.error || "تعذر حفظ التقرير");
+      setResult(`تم إكمال التقرير ${data.id ?? ""}`);
+      setFormValues({});
+    } catch (error) {
+      setResult(error instanceof Error ? error.message : "تعذر حفظ التقرير");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <section className="mt-8">
-      {table.title ? <h2 className="mb-4 text-xl font-black">{table.title}</h2> : null}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        {table.title ? <h2 className="text-xl font-black">{table.title}</h2> : null}
+        <div className="flex items-center gap-2">
+          {owner ? (
+            <button
+              type="button"
+              onClick={() => void openAdmin()}
+              className="rounded-sm border border-primary/40 px-3 py-2 text-xs font-bold text-primary"
+            >
+              إدارة المحررين
+            </button>
+          ) : null}
+          {authorized ? (
+            <button
+              type="button"
+              onClick={() => setFormOpen(true)}
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform hover:scale-105"
+              aria-label="إضافة تقرير جديد"
+              title="إضافة تقرير جديد"
+            >
+              <Plus className="size-5" aria-hidden />
+            </button>
+          ) : (
+            <a
+              href="/api/auth/discord/login"
+              className="rounded-sm border border-primary/40 px-3 py-2 text-xs font-bold text-primary"
+            >
+              تسجيل دخول Discord
+            </a>
+          )}
+        </div>
+      </div>
+
+      {adminOpen ? (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <section className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-lg border border-primary/30 bg-card p-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold text-primary">صلاحيات التقارير</p>
+                <h2 className="mt-1 text-xl font-black">إدارة محرري التقارير</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAdminOpen(false)}
+                className="grid size-9 place-items-center rounded-sm border border-border text-muted-foreground"
+                aria-label="إغلاق إدارة المحررين"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+            <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+              <input
+                value={editorId}
+                onChange={(event) => setEditorId(event.target.value)}
+                placeholder="Discord User ID"
+                inputMode="numeric"
+                className="h-11 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+              />
+              <input
+                value={editorName}
+                onChange={(event) => setEditorName(event.target.value)}
+                placeholder="اسم المحرر"
+                className="h-11 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  void updateEditor("add", editorId, editorName)
+                    .then(() => {
+                      setEditorId("");
+                      setEditorName("");
+                    })
+                    .catch((error: unknown) =>
+                      setResult(error instanceof Error ? error.message : "تعذر الإضافة"),
+                    )
+                }
+                className="h-11 rounded-sm bg-primary px-4 text-sm font-black text-primary-foreground"
+              >
+                إضافة
+              </button>
+            </div>
+            <ul className="mt-5 space-y-2">
+              {editors.map((editor) => (
+                <li
+                  key={editor.id}
+                  className="flex items-center justify-between gap-3 rounded-md border border-border p-3"
+                >
+                  <div className="min-w-0">
+                    <bdi className="block font-mono text-sm">{editor.id}</bdi>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {editor.name || "بدون اسم"} · {editor.permission}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void updateEditor("remove", editor.id).catch(() => undefined)}
+                    className="shrink-0 rounded-sm border border-red-500/40 px-3 py-1.5 text-xs font-bold text-red-400"
+                  >
+                    إزالة
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      ) : null}
+
+      {formOpen ? (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <form
+            onSubmit={submitReport}
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-primary/30 bg-card p-5 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold text-primary">تقرير مسؤول جديد</p>
+                <h2 className="mt-1 text-xl font-black">نموذج إكمال التقرير</h2>
+              </div>
+              <button
+                type="button"
+                onClick={closeForm}
+                className="grid size-9 place-items-center rounded-sm border border-border text-muted-foreground"
+                aria-label="إغلاق النموذج"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              {fields.map(({ header }) => (
+                <label key={header} className="grid gap-2 text-sm font-semibold">
+                  <span>{header}</span>
+                  <textarea
+                    required
+                    rows={2}
+                    value={formValues[header] ?? ""}
+                    onChange={(event) =>
+                      setFormValues((current) => ({
+                        ...current,
+                        [header]: event.target.value,
+                      }))
+                    }
+                    className="min-h-20 resize-y rounded-md border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:ring-2 focus:ring-ring"
+                  />
+                </label>
+              ))}
+            </div>
+            {result ? (
+              <p
+                className={`mt-4 rounded-md border p-3 text-sm ${
+                  result.startsWith("تم")
+                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                    : "border-red-500/40 bg-red-500/10 text-red-400"
+                }`}
+                role="status"
+              >
+                {result}
+              </p>
+            ) : null}
+            <div className="mt-5 flex justify-end">
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center gap-2 rounded-sm bg-primary px-5 py-3 text-sm font-black text-primary-foreground disabled:opacity-60"
+              >
+                <Check className="size-4" aria-hidden />
+                {saving ? "جارٍ الحفظ..." : "اكتمل التقرير"}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
+
       {groups.length > 0 ? (
         <div className="space-y-3">
           {groups.map((group) => (

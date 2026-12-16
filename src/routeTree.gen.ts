@@ -12,7 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RosterRouteImport } from './routes/roster'
 import { Route as UnitsRouteImport } from './routes/units'
+import { Route as ApiReportsRouteImport } from './routes/api/reports'
 import { Route as SheetIndexRouteImport } from './routes/sheet.$index'
+import { Route as ApiAdminReportEditorsRouteImport } from './routes/api/admin/report-editors'
+import { Route as ApiAuthDiscordCallbackRouteImport } from './routes/api/auth/discord/callback'
+import { Route as ApiAuthDiscordLoginRouteImport } from './routes/api/auth/discord/login'
+import { Route as ApiAuthDiscordSessionRouteImport } from './routes/api/auth/discord/session'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,9 +34,34 @@ const UnitsRoute = UnitsRouteImport.update({
   path: '/units',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiReportsRoute = ApiReportsRouteImport.update({
+  id: '/api/reports',
+  path: '/api/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SheetIndexRoute = SheetIndexRouteImport.update({
   id: '/sheet/$index',
   path: '/sheet/$index',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminReportEditorsRoute = ApiAdminReportEditorsRouteImport.update({
+  id: '/api/admin/report-editors',
+  path: '/api/admin/report-editors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthDiscordCallbackRoute = ApiAuthDiscordCallbackRouteImport.update({
+  id: '/api/auth/discord/callback',
+  path: '/api/auth/discord/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthDiscordLoginRoute = ApiAuthDiscordLoginRouteImport.update({
+  id: '/api/auth/discord/login',
+  path: '/api/auth/discord/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthDiscordSessionRoute = ApiAuthDiscordSessionRouteImport.update({
+  id: '/api/auth/discord/session',
+  path: '/api/auth/discord/session',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -39,34 +69,82 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/roster': typeof RosterRoute
   '/units': typeof UnitsRoute
+  '/api/reports': typeof ApiReportsRoute
   '/sheet/$index': typeof SheetIndexRoute
+  '/api/admin/report-editors': typeof ApiAdminReportEditorsRoute
+  '/api/auth/discord/callback': typeof ApiAuthDiscordCallbackRoute
+  '/api/auth/discord/login': typeof ApiAuthDiscordLoginRoute
+  '/api/auth/discord/session': typeof ApiAuthDiscordSessionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/roster': typeof RosterRoute
   '/units': typeof UnitsRoute
+  '/api/reports': typeof ApiReportsRoute
   '/sheet/$index': typeof SheetIndexRoute
+  '/api/admin/report-editors': typeof ApiAdminReportEditorsRoute
+  '/api/auth/discord/callback': typeof ApiAuthDiscordCallbackRoute
+  '/api/auth/discord/login': typeof ApiAuthDiscordLoginRoute
+  '/api/auth/discord/session': typeof ApiAuthDiscordSessionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/roster': typeof RosterRoute
   '/units': typeof UnitsRoute
+  '/api/reports': typeof ApiReportsRoute
   '/sheet/$index': typeof SheetIndexRoute
+  '/api/admin/report-editors': typeof ApiAdminReportEditorsRoute
+  '/api/auth/discord/callback': typeof ApiAuthDiscordCallbackRoute
+  '/api/auth/discord/login': typeof ApiAuthDiscordLoginRoute
+  '/api/auth/discord/session': typeof ApiAuthDiscordSessionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/roster' | '/units' | '/sheet/$index'
+  fullPaths:
+    | '/'
+    | '/roster'
+    | '/units'
+    | '/api/reports'
+    | '/sheet/$index'
+    | '/api/admin/report-editors'
+    | '/api/auth/discord/callback'
+    | '/api/auth/discord/login'
+    | '/api/auth/discord/session'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/roster' | '/units' | '/sheet/$index'
-  id: '__root__' | '/' | '/roster' | '/units' | '/sheet/$index'
+  to:
+    | '/'
+    | '/roster'
+    | '/units'
+    | '/api/reports'
+    | '/sheet/$index'
+    | '/api/admin/report-editors'
+    | '/api/auth/discord/callback'
+    | '/api/auth/discord/login'
+    | '/api/auth/discord/session'
+  id:
+    | '__root__'
+    | '/'
+    | '/roster'
+    | '/units'
+    | '/api/reports'
+    | '/sheet/$index'
+    | '/api/admin/report-editors'
+    | '/api/auth/discord/callback'
+    | '/api/auth/discord/login'
+    | '/api/auth/discord/session'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   RosterRoute: typeof RosterRoute
   UnitsRoute: typeof UnitsRoute
+  ApiReportsRoute: typeof ApiReportsRoute
   SheetIndexRoute: typeof SheetIndexRoute
+  ApiAdminReportEditorsRoute: typeof ApiAdminReportEditorsRoute
+  ApiAuthDiscordCallbackRoute: typeof ApiAuthDiscordCallbackRoute
+  ApiAuthDiscordLoginRoute: typeof ApiAuthDiscordLoginRoute
+  ApiAuthDiscordSessionRoute: typeof ApiAuthDiscordSessionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,11 +170,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnitsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/reports': {
+      id: '/api/reports'
+      path: '/api/reports'
+      fullPath: '/api/reports'
+      preLoaderRoute: typeof ApiReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sheet/$index': {
       id: '/sheet/$index'
       path: '/sheet/$index'
       fullPath: '/sheet/$index'
       preLoaderRoute: typeof SheetIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/report-editors': {
+      id: '/api/admin/report-editors'
+      path: '/api/admin/report-editors'
+      fullPath: '/api/admin/report-editors'
+      preLoaderRoute: typeof ApiAdminReportEditorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/discord/callback': {
+      id: '/api/auth/discord/callback'
+      path: '/api/auth/discord/callback'
+      fullPath: '/api/auth/discord/callback'
+      preLoaderRoute: typeof ApiAuthDiscordCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/discord/login': {
+      id: '/api/auth/discord/login'
+      path: '/api/auth/discord/login'
+      fullPath: '/api/auth/discord/login'
+      preLoaderRoute: typeof ApiAuthDiscordLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/discord/session': {
+      id: '/api/auth/discord/session'
+      path: '/api/auth/discord/session'
+      fullPath: '/api/auth/discord/session'
+      preLoaderRoute: typeof ApiAuthDiscordSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -106,7 +219,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   RosterRoute: RosterRoute,
   UnitsRoute: UnitsRoute,
+  ApiReportsRoute: ApiReportsRoute,
   SheetIndexRoute: SheetIndexRoute,
+  ApiAdminReportEditorsRoute: ApiAdminReportEditorsRoute,
+  ApiAuthDiscordCallbackRoute: ApiAuthDiscordCallbackRoute,
+  ApiAuthDiscordLoginRoute: ApiAuthDiscordLoginRoute,
+  ApiAuthDiscordSessionRoute: ApiAuthDiscordSessionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
