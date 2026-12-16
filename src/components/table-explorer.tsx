@@ -9,7 +9,7 @@ export type ColumnFilter = {
 
 const CODE = /^(DOD|TAC)-[A-Z0-9]+$/;
 const isStatusHeader = (header: string) => header.includes("حالة") || header.includes("الحالة");
-const isGood = (value: string) => !value.includes("غير") && /نشط|جاهز|مفعل/.test(value);
+const isGood = (value: string) => !value.includes("غير") && /نشط|جاهز|مفعل|موثق|معتمد/.test(value);
 
 function Cell({ header, value }: { header: string; value: string }) {
   if (value === "" || value === "—") return <span className="text-muted-foreground/50">—</span>;
@@ -21,7 +21,10 @@ function Cell({ header, value }: { header: string; value: string }) {
           good ? "border-success/40 text-success" : "border-destructive/40 text-destructive"
         }`}
       >
-        <span className={`size-1.5 rounded-full ${good ? "bg-success" : "bg-destructive"}`} aria-hidden />
+        <span
+          className={`size-1.5 rounded-full ${good ? "bg-success" : "bg-destructive"}`}
+          aria-hidden
+        />
         {value}
       </span>
     );
@@ -73,7 +76,10 @@ export function TableExplorer({
       <div className="rounded-md border border-border bg-card p-4">
         <label className="relative block">
           <span className="sr-only">{searchLabel}</span>
-          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <input
             type="search"
             value={query}
@@ -90,7 +96,12 @@ export function TableExplorer({
           );
           if (options.length < 2) return null;
           return (
-            <div key={filter.column} className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={header}>
+            <div
+              key={filter.column}
+              className="mt-3 flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label={header}
+            >
               <span className="text-xs text-muted-foreground">{header}:</span>
               {options.map((option) => {
                 const selected = filter.value === option;
@@ -116,8 +127,8 @@ export function TableExplorer({
 
         <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <p aria-live="polite">
-            يظهر <span className="font-mono font-semibold text-foreground">{visible.length}</span> من{" "}
-            <span className="font-mono font-semibold text-foreground">{table.rows.length}</span>
+            يظهر <span className="font-mono font-semibold text-foreground">{visible.length}</span>{" "}
+            من <span className="font-mono font-semibold text-foreground">{table.rows.length}</span>
           </p>
           {active ? (
             <button
@@ -154,7 +165,10 @@ export function TableExplorer({
               </thead>
               <tbody>
                 {visible.map((row, rowIndex) => (
-                  <tr key={rowIndex} className="border-t border-border bg-card transition-colors hover:bg-accent/60">
+                  <tr
+                    key={rowIndex}
+                    className="border-t border-border bg-card transition-colors hover:bg-accent/60"
+                  >
                     {row.map((value, index) => (
                       <td key={index} className="px-3 py-2.5 align-middle">
                         <Cell header={table.headers[index] ?? ""} value={value} />
@@ -192,7 +206,12 @@ export function TableExplorer({
       {table.footer.length > 0 ? (
         <div className="mt-4 flex flex-wrap gap-2 rounded-md border border-primary/30 bg-card p-4 text-sm">
           {table.footer.map((item, index) => (
-            <span key={index} className={index === 0 ? "font-black text-primary" : "rounded-sm bg-secondary px-2 py-0.5"}>
+            <span
+              key={index}
+              className={
+                index === 0 ? "font-black text-primary" : "rounded-sm bg-secondary px-2 py-0.5"
+              }
+            >
               <bdi>{item}</bdi>
             </span>
           ))}
