@@ -75,6 +75,19 @@ export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactN
           >
             {tabs[1] ?? "الوحدات"}
           </Link>
+                    {tabs.slice(2).map((name, i) => (
+            <Link
+              key={name}
+              to="/sheet/$index"
+              params={{ index: String(i + 2) }}
+              activeOptions={{ includeSearch: false }}
+              activeProps={activeTab}
+              className={tabClass}
+            >
+              {name}
+            </Link>
+          ))}
+
         </nav>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
