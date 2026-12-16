@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, FileCheck2, Radio, Shield, UsersRound } from "lucide-react";
@@ -7,10 +6,9 @@ import { z } from "zod";
 import { SheetError, SheetNotFound } from "@/components/sheet-states";
 import { RosterView, type RosterSearch } from "@/components/roster-view";
 import { SiteShell, StatGrid } from "@/components/site-shell";
-import { TableExplorer } from "@/components/table-explorer";
 import portalEmblem from "@/assets/emblem.png.asset.json";
 import { findCommandPortalIndex } from "@/lib/command-portal";
-import type { SheetPage, SheetTable } from "@/lib/sheet-parse";
+import type { SheetPage } from "@/lib/sheet-parse";
 import { sheetQuery } from "@/lib/sheet-query";
 
 const title = "سجل القوات والكود العسكري | وزارة الدفاع";
@@ -50,19 +48,6 @@ function portalIcon(name: string) {
   if (/تقرير|تقارير/.test(name)) return FileCheck2;
   if (/سجل|أفراد|قوات/.test(name)) return UsersRound;
   return Shield;
-}
-
-function PortalTable({ table }: { table: SheetTable }) {
-  const [query, setQuery] = useState("");
-  return (
-    <TableExplorer
-      table={table}
-      query={query}
-      onQuery={setQuery}
-      searchLabel={`ابحث في ${table.title || "بيانات البوابة"}`}
-      filters={[]}
-    />
-  );
 }
 
 function PortalPage({
@@ -211,18 +196,6 @@ function PortalPage({
           })}
         </div>
       </section>
-
-      {page.tables.length > 0 ? (
-        <section className="space-y-8">
-          <div>
-            <p className="text-xs font-bold text-primary">من سجل البوابة</p>
-            <h2 className="mt-1 text-2xl font-black">آخر البيانات والإعلانات</h2>
-          </div>
-          {page.tables.map((table, index) => (
-            <PortalTable key={`${table.title}-${index}`} table={table} />
-          ))}
-        </section>
-      ) : null}
     </div>
   );
 }
