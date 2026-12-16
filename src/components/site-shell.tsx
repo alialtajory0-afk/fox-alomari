@@ -3,6 +3,7 @@ import { Eye } from "lucide-react";
 import type { ReactNode } from "react";
 import bannerAsset from "@/assets/base-banner.jpg.asset.json";
 import emblemAsset from "@/assets/emblem.png.asset.json";
+import { findCommandPortalIndex } from "@/lib/command-portal";
 import type { SheetPage } from "@/lib/sheet-parse";
 
 const tabClass =
@@ -10,6 +11,8 @@ const tabClass =
 const activeTab = { className: "border-primary! text-primary!" };
 
 export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactNode }) {
+  const commandPortalIndex = findCommandPortalIndex(tabs);
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
@@ -65,29 +68,38 @@ export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactN
             activeProps={activeTab}
             className={tabClass}
           >
-            {tabs[0] ?? "السجل"}
+            {commandPortalIndex >= 0 ? tabs[commandPortalIndex] : (tabs[0] ?? "السجل")}
           </Link>
-          <Link
-            to="/units"
-            activeOptions={{ includeSearch: false }}
-            activeProps={activeTab}
-            className={tabClass}
-          >
-            {tabs[1] ?? "الوحدات"}
-          </Link>
-                    {tabs.slice(2).map((name, i) => (
-            <Link
-              key={name}
-              to="/sheet/$index"
-              params={{ index: String(i + 2) }}
-              activeOptions={{ includeSearch: false }}
-              activeProps={activeTab}
-              className={tabClass}
-            >
-              {name}
-            </Link>
-          ))}
-
+          {tabs.map((name, index) => {
+            if (index === commandPortalIndex || (commandPortalIndex < 0 && index === 0)) {
+              return null;
+            }
+            if (/رموز الوحدات|الوحدات التخصصية/.test(name)) {
+              return (
+                <Link
+                  key={`${name}-${index}`}
+                  to="/units"
+                  activeOptions={{ includeSearch: false }}
+                  activeProps={activeTab}
+                  className={tabClass}
+                >
+                  {name}
+                </Link>
+              );
+            }
+            return (
+              <Link
+                key={`${name}-${index}`}
+                to="/sheet/$index"
+                params={{ index: String(index) }}
+                activeOptions={{ includeSearch: false }}
+                activeProps={activeTab}
+                className={tabClass}
+              >
+                {name}
+              </Link>
+            );
+          })}
         </nav>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>

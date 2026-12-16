@@ -42,7 +42,7 @@ function UnitsPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const tabs = data.pages.map((page) => page.name);
-  const page = data.pages[1];
+  const page = data.pages.find((item) => /رموز الوحدات|الوحدات التخصصية/.test(item.name));
   const units = page?.tables[0];
   const codes = page?.tables[1];
 
