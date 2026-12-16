@@ -14,11 +14,13 @@ describe("unit application status", () => {
   });
 
   it("marks open and closed application statuses with matching colors", () => {
-    expect(applicationStatusTone("مفتوح")).toContain("success");
-    expect(applicationStatusDotTone("مفتوح")).toBe("bg-success");
-    expect(applicationStatusTone("مغلق")).toContain("destructive");
-    expect(applicationStatusDotTone("مغلق")).toBe("bg-destructive");
-    expect(applicationStatusTone("غير متاح")).toContain("destructive");
+    expect(applicationStatusTone("التقديم مفتوح")).toContain("emerald");
+    expect(applicationStatusDotTone("مفتوح")).toBe("bg-emerald-400");
+    expect(applicationStatusTone("التقديم مقفل")).toContain("red-");
+    expect(applicationStatusTone("مقفول")).toContain("red-");
+    expect(applicationStatusDotTone("مغلق")).toBe("bg-red-400");
+    expect(applicationStatusTone("غير متاح")).toContain("red-");
+    expect(applicationStatusTone("غير مفتوح")).toContain("red-");
   });
 
   it("leaves unrecognized statuses neutral", () => {
