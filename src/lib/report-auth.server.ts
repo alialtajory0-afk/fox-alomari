@@ -20,7 +20,7 @@ export const BOOTSTRAP_ADMIN: ReportEditor = {
   username: "admin",
   name: "مسؤول التقارير",
   salt: "uPgapzs_92rmEyusFhtB1Q",
-  hash: "fVQpTldELQFjfgqJVpm0CVXcLcAyxv-8wWI3erpF9D0",
+  hash: "LM0cqPhFACYfGs0sZxDsNDOXxawbLdpIYBEN90m_CRk",
   permission: "تعديل تقاريره فقط",
 };
 
