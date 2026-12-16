@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Eye } from "lucide-react";
 import type { ReactNode } from "react";
+import bannerAsset from "@/assets/base-banner.jpg.asset.json";
 import type { SheetPage } from "@/lib/sheet-parse";
 
 const tabClass =
@@ -11,26 +12,57 @@ export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactN
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
-        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <img src="/favicon.svg" alt="" width={40} height={40} className="size-10 shrink-0" />
-            <div className="min-w-0">
-              <p className="truncate text-lg font-black leading-tight">وزارة الدفاع</p>
-              <p className="truncate font-mono text-[11px] tracking-widest text-muted-foreground" dir="ltr">
-                MINISTRY OF DEFENSE
-              </p>
+        <div className="relative isolate overflow-hidden">
+          <img
+            src={bannerAsset.url}
+            alt="اصطفاف القوات أمام مبنى القاعدة العسكرية"
+            width={1600}
+            height={632}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 -z-10 size-full object-cover object-bottom"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 bg-linear-to-t from-card via-card/25 via-35% to-transparent"
+          />
+          <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-4 pb-3 pt-28 sm:px-6 sm:pt-48 lg:pt-60">
+            <div className="flex min-w-0 items-center gap-3">
+              <img src="/favicon.svg" alt="" width={40} height={40} className="size-10 shrink-0" />
+              <div className="min-w-0">
+                <p className="truncate text-lg font-black leading-tight">وزارة الدفاع</p>
+                <p
+                  className="truncate font-mono text-[11px] tracking-widest text-muted-foreground"
+                  dir="ltr"
+                >
+                  MINISTRY OF DEFENSE
+                </p>
+              </div>
             </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-primary/40 bg-card/80 px-2.5 py-1 text-xs font-semibold text-primary">
+              <Eye className="size-3.5" aria-hidden />
+              للعرض فقط
+            </span>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-primary/40 px-2.5 py-1 text-xs font-semibold text-primary">
-            <Eye className="size-3.5" aria-hidden />
-            للعرض فقط
-          </span>
         </div>
-        <nav aria-label="أقسام الموقع" className="mx-auto mt-2 flex max-w-7xl gap-6 overflow-x-auto px-4 sm:px-6">
-          <Link to="/" activeOptions={{ exact: true, includeSearch: false }} activeProps={activeTab} className={tabClass}>
+        <nav
+          aria-label="أقسام الموقع"
+          className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-4 sm:px-6"
+        >
+          <Link
+            to="/"
+            activeOptions={{ exact: true, includeSearch: false }}
+            activeProps={activeTab}
+            className={tabClass}
+          >
             {tabs[0] ?? "السجل"}
           </Link>
-          <Link to="/units" activeOptions={{ includeSearch: false }} activeProps={activeTab} className={tabClass}>
+          <Link
+            to="/units"
+            activeOptions={{ includeSearch: false }}
+            activeProps={activeTab}
+            className={tabClass}
+          >
             {tabs[1] ?? "الوحدات"}
           </Link>
         </nav>
@@ -51,7 +83,11 @@ export function PageHeading({ page }: { page: SheetPage }) {
       {parts.length > 1 ? <p className="text-sm font-semibold text-primary">{parts[0]}</p> : null}
       <h1 className="mt-1 text-2xl font-black leading-snug sm:text-3xl">{heading}</h1>
       {page.subtitle ? (
-        <p className="mt-2 font-mono text-[11px] leading-relaxed tracking-wide text-muted-foreground sm:text-xs" dir="ltr" style={{ textAlign: "right" }}>
+        <p
+          className="mt-2 font-mono text-[11px] leading-relaxed tracking-wide text-muted-foreground sm:text-xs"
+          dir="ltr"
+          style={{ textAlign: "right" }}
+        >
           {page.subtitle}
         </p>
       ) : null}
@@ -66,7 +102,9 @@ export function StatGrid({ page }: { page: SheetPage }) {
       {page.stats.map((stat, index) => (
         <div key={stat.label} className="rounded-md border border-border bg-card p-4">
           <dt className="text-xs leading-relaxed text-muted-foreground">{stat.label}</dt>
-          <dd className={`mt-2 font-black ${/^\d+$/.test(stat.value) ? "font-mono text-3xl" : "text-base"} ${index === 0 ? "text-primary" : ""}`}>
+          <dd
+            className={`mt-2 font-black ${/^\d+$/.test(stat.value) ? "font-mono text-3xl" : "text-base"} ${index === 0 ? "text-primary" : ""}`}
+          >
             <bdi>{stat.value}</bdi>
           </dd>
         </div>
