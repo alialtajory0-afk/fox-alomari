@@ -74,7 +74,20 @@ export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactN
             if (index === commandPortalIndex || (commandPortalIndex < 0 && index === 0)) {
               return null;
             }
-            if (/رموز الوحدات|الوحدات التخصصية/.test(name)) {
+            if (index === 0 && commandPortalIndex >= 0) {
+              return (
+                <Link
+                  key={`${name}-${index}`}
+                  to="/roster"
+                  activeOptions={{ includeSearch: false }}
+                  activeProps={activeTab}
+                  className={tabClass}
+                >
+                  {name}
+                </Link>
+              );
+            }
+            if (index === 1) {
               return (
                 <Link
                   key={`${name}-${index}`}

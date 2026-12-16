@@ -171,7 +171,7 @@ function ExtraPage() {
   const { data } = useSuspenseQuery(sheetQuery);
   const { index } = Route.useParams();
   const position = Number(index);
-  const page = position >= 0 ? data.pages[position] : undefined;
+  const page = position >= 2 ? data.pages[position] : undefined;
   if (!page) return <SheetNotFound />;
   const tabs = data.pages.map((item) => item.name);
   const isReportsPage = /تقارير/.test(page.name);

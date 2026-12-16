@@ -5,7 +5,8 @@ import { ArrowLeft, FileCheck2, Radio, Shield, UsersRound } from "lucide-react";
 import { z } from "zod";
 
 import { SheetError, SheetNotFound } from "@/components/sheet-states";
-import { EmptyPage, PageHeading, SiteShell, StatGrid } from "@/components/site-shell";
+import { RosterView, type RosterSearch } from "@/components/roster-view";
+import { SiteShell, StatGrid } from "@/components/site-shell";
 import { TableExplorer } from "@/components/table-explorer";
 import portalEmblem from "@/assets/emblem.png.asset.json";
 import { findCommandPortalIndex } from "@/lib/command-portal";
@@ -186,7 +187,14 @@ function PortalPage({
             const className =
               "group min-h-48 rounded-md border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg hover:shadow-black/10";
 
-            return /رموز الوحدات|الوحدات التخصصية/.test(destination.name) ? (
+            if (index === 0) {
+              return (
+                <Link key={`${destination.name}-${index}`} to="/roster" className={className}>
+                  {content}
+                </Link>
+              );
+            }
+            return index === 1 ? (
               <Link key={`${destination.name}-${index}`} to="/units" className={className}>
                 {content}
               </Link>
@@ -226,7 +234,6 @@ function RosterPage() {
   const tabs = data.pages.map((page) => page.name);
   const portalIndex = findCommandPortalIndex(tabs);
   const page = data.pages[0];
-  const table = page?.tables[0];
 
   if (portalIndex >= 0) {
     const portalPage = data.pages[portalIndex];
@@ -238,11 +245,7 @@ function RosterPage() {
     );
   }
 
-  const update = (patch: {
-    q?: string | undefined;
-    cat?: string | undefined;
-    status?: string | undefined;
-  }) =>
+  const update = (patch: RosterSearch) =>
     void navigate({
       to: ".",
       search: (prev) => ({ ...prev, ...patch }),
@@ -250,41 +253,5 @@ function RosterPage() {
       resetScroll: false,
     });
 
-  const column = (word: string, fallback: number) => {
-    const found = table?.headers.findIndex((header) => header.includes(word)) ?? -1;
-    return found >= 0 ? found : fallback;
-  };
-
-  return (
-    <SiteShell tabs={tabs}>
-      {page && table ? (
-        <>
-          <PageHeading page={page} />
-          <StatGrid page={page} />
-          <div className="mt-8">
-            <TableExplorer
-              table={table}
-              query={search.q ?? ""}
-              onQuery={(value) => update({ q: value || undefined })}
-              searchLabel="ابحث بالاسم أو الكود أو الرتبة"
-              filters={[
-                {
-                  column: column("الفئة", 4),
-                  value: search.cat,
-                  onChange: (cat) => update({ cat }),
-                },
-                {
-                  column: column("حالة", 5),
-                  value: search.status,
-                  onChange: (status) => update({ status }),
-                },
-              ]}
-            />
-          </div>
-        </>
-      ) : (
-        <EmptyPage />
-      )}
-    </SiteShell>
-  );
+  return <RosterView page={page} tabs={tabs} search={search} onSearchChange={update} />;
 }

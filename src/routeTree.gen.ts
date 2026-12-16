@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RosterRouteImport } from './routes/roster'
 import { Route as UnitsRouteImport } from './routes/units'
 import { Route as SheetIndexRouteImport } from './routes/sheet.$index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RosterRoute = RosterRouteImport.update({
+  id: '/roster',
+  path: '/roster',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UnitsRoute = UnitsRouteImport.update({
@@ -31,30 +37,34 @@ const SheetIndexRoute = SheetIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/roster': typeof RosterRoute
   '/units': typeof UnitsRoute
   '/sheet/$index': typeof SheetIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/roster': typeof RosterRoute
   '/units': typeof UnitsRoute
   '/sheet/$index': typeof SheetIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/roster': typeof RosterRoute
   '/units': typeof UnitsRoute
   '/sheet/$index': typeof SheetIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/units' | '/sheet/$index'
+  fullPaths: '/' | '/roster' | '/units' | '/sheet/$index'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/units' | '/sheet/$index'
-  id: '__root__' | '/' | '/units' | '/sheet/$index'
+  to: '/' | '/roster' | '/units' | '/sheet/$index'
+  id: '__root__' | '/' | '/roster' | '/units' | '/sheet/$index'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RosterRoute: typeof RosterRoute
   UnitsRoute: typeof UnitsRoute
   SheetIndexRoute: typeof SheetIndexRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roster': {
+      id: '/roster'
+      path: '/roster'
+      fullPath: '/roster'
+      preLoaderRoute: typeof RosterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/units': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RosterRoute: RosterRoute,
   UnitsRoute: UnitsRoute,
   SheetIndexRoute: SheetIndexRoute,
 }

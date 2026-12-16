@@ -25,7 +25,7 @@ export function groupReportSections(
   if (!table) return null;
   const idColumn = table.headers.findIndex((header) => /رقم التقرير|كود التقرير/.test(header));
   const titleColumn = table.headers.findIndex((header) => /اسم التقرير|عنوان التقرير/.test(header));
-  const groups: ReportGroup[] = table.rows.map((row, index) => {
+  const groups = table.rows.map((row, index) => {
     const id =
       (idColumn >= 0 ? row[idColumn] : undefined) ??
       row.find((cell) => /^MOD-REP-/i.test(cell)) ??
