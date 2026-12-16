@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import bannerAsset from "@/assets/base-banner.jpg.asset.json";
 import emblemAsset from "@/assets/emblem.png.asset.json";
 import { findCommandPortalIndex } from "@/lib/command-portal";
+import { findRosterPageIndex, findUnitsPageIndex } from "@/lib/sheet-page-index";
 import type { SheetPage } from "@/lib/sheet-parse";
 
 const tabClass =
@@ -12,6 +13,8 @@ const activeTab = { className: "border-primary! text-primary!" };
 
 export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactNode }) {
   const commandPortalIndex = findCommandPortalIndex(tabs);
+  const rosterIndex = findRosterPageIndex(tabs);
+  const unitsIndex = findUnitsPageIndex(tabs);
 
   return (
     <div className="min-h-screen bg-background">
@@ -74,7 +77,7 @@ export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactN
             if (index === commandPortalIndex || (commandPortalIndex < 0 && index === 0)) {
               return null;
             }
-            if (index === 0 && commandPortalIndex >= 0) {
+            if (index === rosterIndex && commandPortalIndex >= 0) {
               return (
                 <Link
                   key={`${name}-${index}`}
@@ -87,7 +90,7 @@ export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactN
                 </Link>
               );
             }
-            if (index === 1) {
+            if (index === unitsIndex) {
               return (
                 <Link
                   key={`${name}-${index}`}

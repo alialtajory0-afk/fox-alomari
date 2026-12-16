@@ -10,6 +10,7 @@ import {
 import { SheetError, SheetNotFound } from "@/components/sheet-states";
 import { EmptyPage, PageHeading, SiteShell, StatGrid } from "@/components/site-shell";
 import { TableExplorer } from "@/components/table-explorer";
+import { findUnitsPageIndex } from "@/lib/sheet-page-index";
 import { sheetQuery } from "@/lib/sheet-query";
 
 const title = "رموز الوحدات التخصصية | وزارة الدفاع";
@@ -42,7 +43,8 @@ function UnitsPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const tabs = data.pages.map((page) => page.name);
-  const page = data.pages[1];
+  const pageIndex = findUnitsPageIndex(tabs);
+  const page = data.pages[pageIndex >= 0 ? pageIndex : 1];
   const units = page?.tables[0];
   const codes = page?.tables[1];
 

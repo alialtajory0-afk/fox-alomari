@@ -8,6 +8,7 @@ import { RosterView, type RosterSearch } from "@/components/roster-view";
 import { SiteShell, StatGrid } from "@/components/site-shell";
 import portalEmblem from "@/assets/emblem.png.asset.json";
 import { findCommandPortalIndex } from "@/lib/command-portal";
+import { findRosterPageIndex, findUnitsPageIndex } from "@/lib/sheet-page-index";
 import type { SheetPage } from "@/lib/sheet-parse";
 import { sheetQuery } from "@/lib/sheet-query";
 
@@ -68,6 +69,9 @@ function PortalPage({
   const destinations = pages
     .map((item, index) => ({ page: item, index }))
     .filter(({ index }) => index !== portalIndex);
+  const names = pages.map((item) => item.name);
+  const rosterIndex = findRosterPageIndex(names);
+  const unitsIndex = findUnitsPageIndex(names);
 
   return (
     <div className="space-y-10">
@@ -172,14 +176,14 @@ function PortalPage({
             const className =
               "group min-h-48 rounded-md border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg hover:shadow-black/10";
 
-            if (index === 0) {
+            if (index === rosterIndex) {
               return (
                 <Link key={`${destination.name}-${index}`} to="/roster" className={className}>
                   {content}
                 </Link>
               );
             }
-            return index === 1 ? (
+            return index === unitsIndex ? (
               <Link key={`${destination.name}-${index}`} to="/units" className={className}>
                 {content}
               </Link>

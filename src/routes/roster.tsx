@@ -5,6 +5,7 @@ import { z } from "zod";
 import { SheetError, SheetNotFound } from "@/components/sheet-states";
 import { RosterView } from "@/components/roster-view";
 import type { RosterSearch } from "@/components/roster-view";
+import { findRosterPageIndex } from "@/lib/sheet-page-index";
 import { sheetQuery } from "@/lib/sheet-query";
 
 export const Route = createFileRoute("/roster")({
@@ -33,6 +34,7 @@ function RosterPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const tabs = data.pages.map((page) => page.name);
+  const pageIndex = findRosterPageIndex(tabs);
 
   const update = (patch: RosterSearch) =>
     void navigate({
@@ -42,5 +44,12 @@ function RosterPage() {
       resetScroll: false,
     });
 
-  return <RosterView page={data.pages[0]} tabs={tabs} search={search} onSearchChange={update} />;
+  return (
+    <RosterView
+      page={data.pages[pageIndex >= 0 ? pageIndex : 0]}
+      tabs={tabs}
+      search={search}
+      onSearchChange={update}
+    />
+  );
 }
