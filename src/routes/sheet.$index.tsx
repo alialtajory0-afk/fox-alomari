@@ -1,17 +1,26 @@
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 import { SheetError, SheetNotFound } from "@/components/sheet-states";
 import { EmptyPage, PageHeading, SiteShell, StatGrid } from "@/components/site-shell";
 import { TableExplorer } from "@/components/table-explorer";
+import { canonicalSheetPath } from "@/lib/sheet-page-index";
 import { groupReportSections, type ReportGroup } from "@/lib/report-groups";
 import type { SheetPage, SheetTable } from "@/lib/sheet-parse";
 import { sheetQuery } from "@/lib/sheet-query";
 
 export const Route = createFileRoute("/sheet/$index")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(sheetQuery),
+  loader: async ({ context, params }) => {
+    const data = await context.queryClient.ensureQueryData(sheetQuery);
+    const canonicalPath = canonicalSheetPath(
+      data.pages.map((page) => page.name),
+      Number(params.index),
+    );
+    if (canonicalPath) throw redirect({ to: canonicalPath });
+    return data;
+  },
   head: ({ loaderData, params }) => ({
     meta: [{ title: `${loaderData?.pages[Number(params.index)]?.name ?? "صفحة"} | وزارة الدفاع` }],
   }),

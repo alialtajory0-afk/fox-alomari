@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Eye } from "lucide-react";
 import type { ReactNode } from "react";
 import bannerAsset from "@/assets/base-banner.jpg.asset.json";
@@ -12,6 +12,7 @@ const tabClass =
 const activeTab = { className: "border-primary! text-primary!" };
 
 export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactNode }) {
+  const pathname = useLocation({ select: (location) => location.pathname });
   const commandPortalIndex = findCommandPortalIndex(tabs);
   const rosterIndex = findRosterPageIndex(tabs);
   const unitsIndex = findUnitsPageIndex(tabs);
@@ -70,6 +71,7 @@ export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactN
             activeOptions={{ exact: true, includeSearch: false }}
             activeProps={activeTab}
             className={tabClass}
+            aria-current={pathname === "/" ? "page" : undefined}
           >
             {commandPortalIndex >= 0 ? tabs[commandPortalIndex] : (tabs[0] ?? "السجل")}
           </Link>
