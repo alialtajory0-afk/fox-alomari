@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UnitsRouteImport } from './routes/units'
+import { Route as SheetIndexRouteImport } from './routes/sheet.$index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const UnitsRoute = UnitsRouteImport.update({
   path: '/units',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SheetIndexRoute = SheetIndexRouteImport.update({
+  id: '/sheet/$index',
+  path: '/sheet/$index',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/units': typeof UnitsRoute
+  '/sheet/$index': typeof SheetIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/units': typeof UnitsRoute
+  '/sheet/$index': typeof SheetIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/units': typeof UnitsRoute
+  '/sheet/$index': typeof SheetIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/units'
+  fullPaths: '/' | '/units' | '/sheet/$index'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/units'
-  id: '__root__' | '/' | '/units'
+  to: '/' | '/units' | '/sheet/$index'
+  id: '__root__' | '/' | '/units' | '/sheet/$index'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   UnitsRoute: typeof UnitsRoute
+  SheetIndexRoute: typeof SheetIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnitsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sheet/$index': {
+      id: '/sheet/$index'
+      path: '/sheet/$index'
+      fullPath: '/sheet/$index'
+      preLoaderRoute: typeof SheetIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   UnitsRoute: UnitsRoute,
+  SheetIndexRoute: SheetIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
