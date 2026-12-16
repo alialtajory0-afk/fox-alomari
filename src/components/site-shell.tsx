@@ -21,11 +21,11 @@ export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactN
             height={632}
             fetchPriority="high"
             decoding="async"
-            className="absolute inset-0 -z-10 size-full scale-110 object-cover object-bottom blur-sm"
+            className="absolute inset-0 -z-10 size-full scale-105 object-cover object-bottom blur-[1.5px]"
           />
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 bg-linear-to-t from-card via-background/45 via-35% to-background/45"
+            className="absolute inset-0 -z-10 bg-linear-to-t from-card via-background/20 via-35% to-background/20"
           />
           <div className="pointer-events-none absolute inset-x-0 top-0 bottom-14 -z-10 flex items-center justify-center">
             <img
