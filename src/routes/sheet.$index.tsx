@@ -142,6 +142,7 @@ function ReportsView({ page }: { page: SheetPage }) {
   const [formOpen, setFormOpen] = useState(false);
   const [authorized, setAuthorized] = useState(false);
   const [owner, setOwner] = useState(false);
+  const [activeUser, setActiveUser] = useState("");
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -161,9 +162,10 @@ function ReportsView({ page }: { page: SheetPage }) {
   useEffect(() => {
     void fetch("/api/auth/report/session")
       .then((response) => response.json())
-      .then((data: { authorized?: boolean; owner?: boolean }) => {
+      .then((data: { authorized?: boolean; owner?: boolean; user?: { name?: string } }) => {
         setAuthorized(Boolean(data.authorized));
         setOwner(Boolean(data.owner));
+        setActiveUser(data.user?.name || "");
       })
       .catch(() => setAuthorized(false));
   }, []);
@@ -199,7 +201,13 @@ function ReportsView({ page }: { page: SheetPage }) {
           password: loginPassword,
         }),
       });
-      const data = (await response.json()) as { ok?: boolean; error?: string };
+      const data = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+        owner?: boolean;
+        name?: string;
+        user?: string;
+      };
       if (!response.ok) {
         setResult(
           data.error === "بيانات الدخول غير صحيحة"
@@ -208,9 +216,11 @@ function ReportsView({ page }: { page: SheetPage }) {
         );
         return;
       }
+      setAuthorized(true);
+      setOwner(Boolean(data.owner));
+      setActiveUser(data.name || data.user || "");
       setLoginOpen(false);
       setLoginPassword("");
-      window.location.reload();
     } catch {
       setResult("تعذر الاتصال بخدمة تسجيل الدخول.");
     }
@@ -310,15 +320,21 @@ function ReportsView({ page }: { page: SheetPage }) {
             </button>
           ) : null}
           {authorized ? (
-            <button
-              type="button"
-              onClick={() => setFormOpen(true)}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform hover:scale-105"
-              aria-label="إضافة تقرير جديد"
-              title="إضافة تقرير جديد"
-            >
-              <Plus className="size-5" aria-hidden />
-            </button>
+            <>
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-400">
+                تم تفعيل الدخول
+                {activeUser ? ` · ${activeUser}` : ""}
+              </span>
+              <button
+                type="button"
+                onClick={() => setFormOpen(true)}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform hover:scale-105"
+                aria-label="إضافة تقرير جديد"
+                title="إضافة تقرير جديد"
+              >
+                <Plus className="size-5" aria-hidden />
+              </button>
+            </>
           ) : (
             <button
               type="button"

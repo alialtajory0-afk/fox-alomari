@@ -42,14 +42,22 @@ export const Route = createFileRoute("/api/auth/report/login")({
           name: editor.name,
           owner: editor.username === "admin",
         });
-        return new Response(JSON.stringify({ ok: true, user: editor.username }), {
-          status: 200,
-          headers: {
-            "Content-Type": "application/json",
-            "Set-Cookie": cookie,
-            "Cache-Control": "no-store",
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            user: editor.username,
+            name: editor.name,
+            owner: editor.username === "admin",
+          }),
+          {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json",
+              "Set-Cookie": cookie,
+              "Cache-Control": "no-store",
+            },
           },
-        });
+        );
       },
     },
   },
