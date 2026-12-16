@@ -154,6 +154,7 @@ function ReportsView({ page }: { page: SheetPage }) {
   );
   const [saving, setSaving] = useState(false);
   const [formValues, setFormValues] = useState<Record<string, string>>({});
+  const [detailValues, setDetailValues] = useState<Record<string, Record<string, string>>>({});
   const [result, setResult] = useState("");
   const reportData = groupReportSections(page.tables);
 
@@ -186,6 +187,35 @@ function ReportsView({ page }: { page: SheetPage }) {
     }
   };
 
+  const submitLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setResult("");
+    try {
+      const response = await fetch("/api/auth/report/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: loginUsername,
+          password: loginPassword,
+        }),
+      });
+      const data = (await response.json()) as { ok?: boolean; error?: string };
+      if (!response.ok) {
+        setResult(
+          data.error === "بيانات الدخول غير صحيحة"
+            ? "اسم المستخدم أو كلمة المرور غير صحيحة."
+            : "تعذر تسجيل الدخول.",
+        );
+        return;
+      }
+      setLoginOpen(false);
+      setLoginPassword("");
+      window.location.reload();
+    } catch {
+      setResult("تعذر الاتصال بخدمة تسجيل الدخول.");
+    }
+  };
+
   const updateEditor = async (
     action: "add" | "remove",
     username: string,
@@ -202,28 +232,6 @@ function ReportsView({ page }: { page: SheetPage }) {
       error?: string;
     };
 
-    const submitLogin = async (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      setResult("");
-      try {
-        const response = await fetch("/api/auth/report/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            username: loginUsername,
-            password: loginPassword,
-          }),
-        });
-        const data = (await response.json()) as { ok?: boolean; error?: string };
-        if (!response.ok) throw new Error(data.error || "تعذر تسجيل الدخول");
-        setLoginOpen(false);
-        setLoginPassword("");
-        window.location.reload();
-      } catch (error) {
-        setResult(error instanceof Error ? error.message : "تعذر تسجيل الدخول");
-      }
-    };
-
     if (!response.ok) throw new Error(data.error || "تعذر تحديث المحررين");
     setEditors(
       (data.records ?? []).map((record) => ({
@@ -237,6 +245,7 @@ function ReportsView({ page }: { page: SheetPage }) {
   const closeForm = () => {
     setFormOpen(false);
     setFormValues({});
+    setDetailValues({});
     setResult("");
   };
 
@@ -255,6 +264,10 @@ function ReportsView({ page }: { page: SheetPage }) {
   const fields = table.headers
     .map((header, index) => ({ header, index }))
     .filter(({ index }) => index !== idColumn);
+  const templateGroups = reportData.groups;
+  const templateGroup =
+    templateGroups.find((group) => /MOD-REP-01/i.test(group.id)) ?? templateGroups[0];
+  const detailTemplates = templateGroup?.details ?? [];
 
   const submitReport = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -264,12 +277,17 @@ function ReportsView({ page }: { page: SheetPage }) {
       const response = await fetch("/api/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pageName: page.name, values: formValues }),
+        body: JSON.stringify({
+          pageName: page.name,
+          values: formValues,
+          details: detailValues,
+        }),
       });
       const data = (await response.json()) as { id?: string; error?: string };
       if (!response.ok) throw new Error(data.error || "تعذر حفظ التقرير");
       setResult(`تم إكمال التقرير ${data.id ?? ""}`);
       setFormValues({});
+      setDetailValues({});
     } catch (error) {
       setResult(error instanceof Error ? error.message : "تعذر حفظ التقرير");
     } finally {
@@ -502,6 +520,41 @@ function ReportsView({ page }: { page: SheetPage }) {
                     className="min-h-20 resize-y rounded-md border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:ring-2 focus:ring-ring"
                   />
                 </label>
+              ))}
+              {detailTemplates.map((detail, detailIndex) => (
+                <div
+                  key={`${detail.title}-${detailIndex}`}
+                  className="sm:col-span-2 rounded-md border border-border bg-background/30 p-4"
+                >
+                  {detail.title ? (
+                    <h3 className="mb-3 text-sm font-black text-primary">{detail.title}</h3>
+                  ) : null}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {detail.headers.map((header, headerIndex) => (
+                      <label
+                        key={`${header}-${headerIndex}`}
+                        className="grid gap-2 text-sm font-semibold"
+                      >
+                        <span>{header}</span>
+                        <textarea
+                          required
+                          rows={2}
+                          value={detailValues[detail.title]?.[header] ?? ""}
+                          onChange={(event) =>
+                            setDetailValues((current) => ({
+                              ...current,
+                              [detail.title]: {
+                                ...(current[detail.title] ?? {}),
+                                [header]: event.target.value,
+                              },
+                            }))
+                          }
+                          className="min-h-20 resize-y rounded-md border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:ring-2 focus:ring-ring"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
             {result ? (

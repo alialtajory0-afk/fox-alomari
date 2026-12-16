@@ -3,7 +3,6 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
-  useRouter,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -35,9 +34,8 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
+function ErrorComponent({ error }: ErrorComponentProps) {
   console.error(error);
-  const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -48,19 +46,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           This page didn't load
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">تعذر تحميل الصفحة بسبب خطأ في النظام.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
@@ -82,9 +69,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "وزارة الدفاع | بوابة الديسباتش" },
-      { name: "description", content: "السجل الرسمي للقوات المسلحة وأكواد الديسباتش العسكري — للعرض فقط." },
+      {
+        name: "description",
+        content: "السجل الرسمي للقوات المسلحة وأكواد الديسباتش العسكري — للعرض فقط.",
+      },
       { property: "og:title", content: "وزارة الدفاع | بوابة الديسباتش" },
-      { property: "og:description", content: "السجل الرسمي للقوات المسلحة وأكواد الديسباتش العسكري — للعرض فقط." },
+      {
+        property: "og:description",
+        content: "السجل الرسمي للقوات المسلحة وأكواد الديسباتش العسكري — للعرض فقط.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

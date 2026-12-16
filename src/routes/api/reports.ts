@@ -25,6 +25,7 @@ export const Route = createFileRoute("/api/reports")({
         const body = (await request.json()) as {
           pageName?: string;
           values?: Record<string, string>;
+          details?: Record<string, Record<string, string>>;
         };
         if (!body.pageName || !body.values) {
           return Response.json({ error: "بيانات التقرير ناقصة" }, { status: 400 });
@@ -54,6 +55,20 @@ export const Route = createFileRoute("/api/reports")({
         });
 
         await appendReportRow(lovableKey, sheetsKey, page.name, values);
+        for (const [detailTitle, keyValues] of Object.entries(body.details ?? {})) {
+          const detail =
+            page.tables.find((table) => table.title === detailTitle) ??
+            reportData.groups
+              .flatMap((group) => group.details)
+              .find((table) => table.title === detailTitle);
+          if (!detail) continue;
+          const detailRow = detail.headers.map((header) =>
+            String(keyValues[header] ?? "")
+              .trim()
+              .slice(0, 500),
+          );
+          await appendReportRow(lovableKey, sheetsKey, page.name, [id, ...detailRow]);
+        }
         return Response.json({ ok: true, id });
       },
     },
