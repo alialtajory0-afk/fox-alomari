@@ -1,0 +1,84 @@
+import { Link } from "@tanstack/react-router";
+import { Eye } from "lucide-react";
+import type { ReactNode } from "react";
+import type { SheetPage } from "@/lib/sheet-parse";
+
+const tabClass =
+  "whitespace-nowrap border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground";
+const activeTab = { className: "border-primary! text-primary!" };
+
+export function SiteShell({ tabs, children }: { tabs: string[]; children: ReactNode }) {
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <img src="/favicon.svg" alt="" width={40} height={40} className="size-10 shrink-0" />
+            <div className="min-w-0">
+              <p className="truncate text-lg font-black leading-tight">وزارة الدفاع</p>
+              <p className="truncate font-mono text-[11px] tracking-widest text-muted-foreground" dir="ltr">
+                MINISTRY OF DEFENSE
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-primary/40 px-2.5 py-1 text-xs font-semibold text-primary">
+            <Eye className="size-3.5" aria-hidden />
+            للعرض فقط
+          </span>
+        </div>
+        <nav aria-label="أقسام الموقع" className="mx-auto mt-2 flex max-w-7xl gap-6 overflow-x-auto px-4 sm:px-6">
+          <Link to="/" activeOptions={{ exact: true, includeSearch: false }} activeProps={activeTab} className={tabClass}>
+            {tabs[0] ?? "السجل"}
+          </Link>
+          <Link to="/units" activeOptions={{ includeSearch: false }} activeProps={activeTab} className={tabClass}>
+            {tabs[1] ?? "الوحدات"}
+          </Link>
+        </nav>
+      </header>
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
+      <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
+        يتحدّث المحتوى تلقائياً من السجل الرسمي · لا يمكن للزوار التعديل
+      </footer>
+    </div>
+  );
+}
+
+export function PageHeading({ page }: { page: SheetPage }) {
+  const parts = page.title.split("|").map((part) => part.trim());
+  const heading = parts.length > 1 ? parts.slice(1).join(" | ") : page.title;
+  return (
+    <div className="border-s-4 border-primary ps-4">
+      {parts.length > 1 ? <p className="text-sm font-semibold text-primary">{parts[0]}</p> : null}
+      <h1 className="mt-1 text-2xl font-black leading-snug sm:text-3xl">{heading}</h1>
+      {page.subtitle ? (
+        <p className="mt-2 font-mono text-[11px] leading-relaxed tracking-wide text-muted-foreground sm:text-xs" dir="ltr" style={{ textAlign: "right" }}>
+          {page.subtitle}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function StatGrid({ page }: { page: SheetPage }) {
+  if (page.stats.length === 0) return null;
+  return (
+    <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {page.stats.map((stat, index) => (
+        <div key={stat.label} className="rounded-md border border-border bg-card p-4">
+          <dt className="text-xs leading-relaxed text-muted-foreground">{stat.label}</dt>
+          <dd className={`mt-2 font-black ${/^\d+$/.test(stat.value) ? "font-mono text-3xl" : "text-base"} ${index === 0 ? "text-primary" : ""}`}>
+            <bdi>{stat.value}</bdi>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function EmptyPage() {
+  return (
+    <p className="rounded-md border border-border bg-card p-8 text-center text-muted-foreground">
+      لا توجد بيانات في هذه الصفحة حالياً.
+    </p>
+  );
+}

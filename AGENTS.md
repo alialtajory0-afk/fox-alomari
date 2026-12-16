@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The site's content comes live from the owner's Google Sheet through `src/lib/sheet.server.ts` (connector gateway, short in-memory cache); never copy sheet rows into code. Why: the owner edits only in the sheet.
+- `src/lib/sheet-parse.ts` reads the sheet by layout (title rows, labels/values pair, header rows, total rows), not by fixed cell positions. Why: added rows and columns must appear without code changes.
+- The app exposes no write path to the sheet (GET server function only, no forms). Why: visitors are view-only.
+- UI is Arabic, `dir="rtl"`; codes and Latin text go in `<bdi>` or `dir="ltr"`.
