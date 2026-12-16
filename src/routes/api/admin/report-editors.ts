@@ -1,55 +1,83 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { readSession } from "@/lib/discord-auth.server";
-import { readPermissionRecords, writePermissionRecords } from "@/lib/sheet.server";
-
-function ownerId() {
-  return process.env["DISCORD_OWNER_ID"] || "1468033420201431142";
-}
+import { hashPassword, randomSalt, readReportSession } from "@/lib/report-auth.server";
+import { readReportEditorRecords, writeReportEditorRecords } from "@/lib/sheet.server";
 
 export const Route = createFileRoute("/api/admin/report-editors")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const session = await readSession(request);
-        if (!session || session.sub !== ownerId()) {
+        const session = await readReportSession(request);
+        if (!session?.owner) {
           return Response.json({ error: "صلاحيات المسؤول مطلوبة" }, { status: 403 });
         }
-        const records = await readPermissionRecords(
+        const records = await readReportEditorRecords(
           process.env["LOVABLE_API_KEY"],
           process.env["GOOGLE_SHEETS_API_KEY"],
         );
         return Response.json({ records });
       },
       POST: async ({ request }) => {
-        const session = await readSession(request);
-        if (!session || session.sub !== ownerId()) {
+        const session = await readReportSession(request);
+        if (!session?.owner) {
           return Response.json({ error: "صلاحيات المسؤول مطلوبة" }, { status: 403 });
         }
         const body = (await request.json()) as {
           action?: "add" | "remove";
-          id?: string;
+          username?: string;
           name?: string;
+          password?: string;
         };
-        const id = String(body.id ?? "").trim();
-        if (!/^\d{15,20}$/.test(id)) {
-          return Response.json({ error: "معرّف Discord غير صالح" }, { status: 400 });
+        const username = String(body.username ?? "")
+          .trim()
+          .toLowerCase();
+        if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
+          return Response.json({ error: "اسم المستخدم غير صالح" }, { status: 400 });
         }
-        const keys = process.env["LOVABLE_API_KEY"];
-        const sheetsKey = process.env["GOOGLE_SHEETS_API_KEY"];
-        const records = await readPermissionRecords(keys, sheetsKey);
-        const next =
-          body.action === "remove"
-            ? records.filter((record) => record.id !== id)
-            : [
-                ...records.filter((record) => record.id !== id),
-                {
-                  id,
-                  name: String(body.name ?? "").trim(),
-                  permission: "تعديل تقاريره فقط",
-                },
-              ];
-        await writePermissionRecords(keys, sheetsKey, next);
+        if (body.action === "add") {
+          if (!body.password || body.password.length < 10) {
+            return Response.json(
+              { error: "كلمة المرور يجب أن لا تقل عن 10 رموز" },
+              { status: 400 },
+            );
+          }
+          const salt = randomSalt();
+          const hash = await hashPassword(body.password, salt);
+          const records = await readReportEditorRecords(
+            process.env["LOVABLE_API_KEY"],
+            process.env["GOOGLE_SHEETS_API_KEY"],
+          );
+          const next = [
+            ...records.filter((record) => record.username !== username),
+            {
+              username,
+              name: String(body.name ?? "").trim(),
+              salt,
+              hash,
+              permission: "تعديل تقاريره فقط" as const,
+            },
+          ];
+          await writeReportEditorRecords(
+            process.env["LOVABLE_API_KEY"],
+            process.env["GOOGLE_SHEETS_API_KEY"],
+            next,
+          );
+          return Response.json({
+            ok: true,
+            record: next.at(-1),
+            records: next,
+          });
+        }
+        const records = await readReportEditorRecords(
+          process.env["LOVABLE_API_KEY"],
+          process.env["GOOGLE_SHEETS_API_KEY"],
+        );
+        const next = records.filter((record) => record.username !== username);
+        await writeReportEditorRecords(
+          process.env["LOVABLE_API_KEY"],
+          process.env["GOOGLE_SHEETS_API_KEY"],
+          next,
+        );
         return Response.json({ ok: true, records: next });
       },
     },

@@ -58,68 +58,15 @@ async function gatewayPut(path: string, lovableKey: string, sheetsKey: string, b
   return (await response.json()) as unknown;
 }
 
-export async function readPermissionUserIds(
-  lovableKey: string | undefined,
-  sheetsKey: string | undefined,
-) {
-  if (!lovableKey || !sheetsKey) throw new Error("Google Sheets connection is not configured");
-  const meta = (await gatewayGet(
-    `/spreadsheets/${SPREADSHEET_ID}?fields=sheets.properties(title)`,
-    lovableKey,
-    sheetsKey,
-  )) as Meta;
-  const permissionName = meta.sheets?.find((sheet) =>
-    /صلاحيات المحررين/.test(sheet.properties?.title ?? ""),
-  )?.properties?.title;
-  if (!permissionName) return [];
-  const range = encodeURIComponent(`'${permissionName.replaceAll("'", "''")}'`);
-  const values = (await gatewayGet(
-    `/spreadsheets/${SPREADSHEET_ID}/values/${range}?majorDimension=ROWS`,
-    lovableKey,
-    sheetsKey,
-  )) as { values?: unknown[][] };
-  return (values.values ?? []).slice(1).flatMap((row) => {
-    const id = String(row[0] ?? "").trim();
-    return id ? [id] : [];
-  });
-}
+export type ReportEditorRecord = {
+  username: string;
+  name: string;
+  salt: string;
+  hash: string;
+  permission: "تعديل تقاريره فقط";
+};
 
-export type PermissionRecord = { id: string; name: string; permission: string };
-
-export async function readPermissionRecords(
-  lovableKey: string | undefined,
-  sheetsKey: string | undefined,
-) {
-  if (!lovableKey || !sheetsKey) throw new Error("Google Sheets connection is not configured");
-  const meta = (await gatewayGet(
-    `/spreadsheets/${SPREADSHEET_ID}?fields=sheets.properties(title)`,
-    lovableKey,
-    sheetsKey,
-  )) as Meta;
-  const permissionName = meta.sheets?.find((sheet) =>
-    /صلاحيات المحررين/.test(sheet.properties?.title ?? ""),
-  )?.properties?.title;
-  if (!permissionName) return [] as PermissionRecord[];
-  const range = encodeURIComponent(`'${permissionName.replaceAll("'", "''")}'`);
-  const values = (await gatewayGet(
-    `/spreadsheets/${SPREADSHEET_ID}/values/${range}?majorDimension=ROWS`,
-    lovableKey,
-    sheetsKey,
-  )) as { values?: unknown[][] };
-  return (values.values ?? []).slice(1).flatMap((row) => {
-    const id = String(row[0] ?? "").trim();
-    if (!id) return [];
-    return [
-      {
-        id,
-        name: String(row[1] ?? "").trim(),
-        permission: String(row[2] ?? "محرر تقرير").trim(),
-      },
-    ];
-  });
-}
-
-export async function ensurePermissionSheet(
+export async function ensureReportEditorsSheet(
   lovableKey: string | undefined,
   sheetsKey: string | undefined,
 ) {
@@ -130,7 +77,7 @@ export async function ensurePermissionSheet(
     sheetsKey,
   )) as Meta;
   const existing = meta.sheets?.find((sheet) =>
-    /صلاحيات المحررين/.test(sheet.properties?.title ?? ""),
+    /صلاحيات محرري التقارير/.test(sheet.properties?.title ?? ""),
   );
   if (!existing) {
     await gatewayPost(`/spreadsheets/${SPREADSHEET_ID}:batchUpdate`, lovableKey, sheetsKey, {
@@ -138,45 +85,88 @@ export async function ensurePermissionSheet(
         {
           addSheet: {
             properties: {
-              title: "صلاحيات المحررين",
+              title: "صلاحيات محرري التقارير",
               hidden: true,
-              gridProperties: { rowCount: 100, columnCount: 4 },
+              gridProperties: { rowCount: 100, columnCount: 5 },
             },
           },
         },
       ],
     });
   }
-  const range = encodeURIComponent("'صلاحيات المحررين'");
+  const range = encodeURIComponent("'صلاحيات محرري التقارير'");
   await gatewayPut(
     `/spreadsheets/${SPREADSHEET_ID}/values/${range}?valueInputOption=RAW`,
     lovableKey,
     sheetsKey,
     {
-      range: "'صلاحيات المحررين'",
+      range: "'صلاحيات محرري التقارير'",
       majorDimension: "ROWS",
-      values: [["Discord User ID", "الاسم", "الصلاحية", "ملاحظات"]],
+      values: [["اسم المستخدم", "الاسم", "Salt", "Password Hash", "الصلاحية"]],
     },
   );
 }
 
-export async function writePermissionRecords(
+export async function readReportEditorRecords(
   lovableKey: string | undefined,
   sheetsKey: string | undefined,
-  records: PermissionRecord[],
 ) {
-  await ensurePermissionSheet(lovableKey, sheetsKey);
-  const range = encodeURIComponent("'صلاحيات المحررين'");
+  if (!lovableKey || !sheetsKey) throw new Error("Google Sheets connection is not configured");
+  const meta = (await gatewayGet(
+    `/spreadsheets/${SPREADSHEET_ID}?fields=sheets.properties(title)`,
+    lovableKey,
+    sheetsKey,
+  )) as Meta;
+  const sheetName = meta.sheets?.find((sheet) =>
+    /صلاحيات محرري التقارير/.test(sheet.properties?.title ?? ""),
+  )?.properties?.title;
+  if (!sheetName) return [] as ReportEditorRecord[];
+  const range = encodeURIComponent(`'${sheetName.replaceAll("'", "''")}'`);
+  const values = (await gatewayGet(
+    `/spreadsheets/${SPREADSHEET_ID}/values/${range}?majorDimension=ROWS`,
+    lovableKey,
+    sheetsKey,
+  )) as { values?: unknown[][] };
+  return (values.values ?? []).slice(1).flatMap((row) => {
+    const username = String(row[0] ?? "")
+      .trim()
+      .toLowerCase();
+    if (!username) return [];
+    return [
+      {
+        username,
+        name: String(row[1] ?? "").trim(),
+        salt: String(row[2] ?? "").trim(),
+        hash: String(row[3] ?? "").trim(),
+        permission: "تعديل تقاريره فقط" as const,
+      },
+    ];
+  });
+}
+
+export async function writeReportEditorRecords(
+  lovableKey: string | undefined,
+  sheetsKey: string | undefined,
+  records: ReportEditorRecord[],
+) {
+  await ensureReportEditorsSheet(lovableKey, sheetsKey);
+  const range = encodeURIComponent("'صلاحيات محرري التقارير'");
   return gatewayPut(
     `/spreadsheets/${SPREADSHEET_ID}/values/${range}?valueInputOption=RAW`,
     lovableKey,
     sheetsKey,
     {
-      range: "'صلاحيات المحررين'",
+      range: "'صلاحيات محرري التقارير'",
       majorDimension: "ROWS",
       values: [
-        ["Discord User ID", "الاسم", "الصلاحية", "ملاحظات"],
-        ...records.map((record) => [record.id, record.name, record.permission, ""]),
+        ["اسم المستخدم", "الاسم", "Salt", "Password Hash", "الصلاحية"],
+        ...records.map((record) => [
+          record.username,
+          record.name,
+          record.salt,
+          record.hash,
+          record.permission,
+        ]),
       ],
     },
   );

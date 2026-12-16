@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { readSession } from "@/lib/discord-auth.server";
-import { appendReportRow, loadSheet, readPermissionUserIds } from "@/lib/sheet.server";
+import { readReportSession } from "@/lib/report-auth.server";
+import { appendReportRow, loadSheet, readReportEditorRecords } from "@/lib/sheet.server";
 import { groupReportSections } from "@/lib/report-groups";
 
 export const Route = createFileRoute("/api/reports")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const session = await readSession(request);
-        if (!session)
-          return Response.json({ error: "يجب تسجيل الدخول عبر Discord" }, { status: 401 });
+        const session = await readReportSession(request);
+        if (!session) return Response.json({ error: "يجب تسجيل الدخول" }, { status: 401 });
 
         const lovableKey = process.env["LOVABLE_API_KEY"];
         const sheetsKey = process.env["GOOGLE_SHEETS_API_KEY"];
@@ -18,9 +17,8 @@ export const Route = createFileRoute("/api/reports")({
           return Response.json({ error: "ربط Google Sheets غير جاهز" }, { status: 500 });
         }
 
-        const ownerId = process.env["DISCORD_OWNER_ID"] || "1468033420201431142";
-        const editorIds = await readPermissionUserIds(lovableKey, sheetsKey);
-        if (session.sub !== ownerId && !editorIds.includes(session.sub)) {
+        const editors = await readReportEditorRecords(lovableKey, sheetsKey);
+        if (!session.owner && !editors.some((editor) => editor.username === session.username)) {
           return Response.json({ error: "ليس لديك صلاحية إضافة تقرير" }, { status: 403 });
         }
 

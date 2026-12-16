@@ -142,9 +142,13 @@ function ReportsView({ page }: { page: SheetPage }) {
   const [formOpen, setFormOpen] = useState(false);
   const [authorized, setAuthorized] = useState(false);
   const [owner, setOwner] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginUsername, setLoginUsername] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
   const [adminOpen, setAdminOpen] = useState(false);
-  const [editorId, setEditorId] = useState("");
+  const [editorUsername, setEditorUsername] = useState("");
   const [editorName, setEditorName] = useState("");
+  const [editorPassword, setEditorPassword] = useState("");
   const [editors, setEditors] = useState<Array<{ id: string; name: string; permission: string }>>(
     [],
   );
@@ -154,7 +158,7 @@ function ReportsView({ page }: { page: SheetPage }) {
   const reportData = groupReportSections(page.tables);
 
   useEffect(() => {
-    void fetch("/api/auth/discord/session")
+    void fetch("/api/auth/report/session")
       .then((response) => response.json())
       .then((data: { authorized?: boolean; owner?: boolean }) => {
         setAuthorized(Boolean(data.authorized));
@@ -168,26 +172,66 @@ function ReportsView({ page }: { page: SheetPage }) {
     try {
       const response = await fetch("/api/admin/report-editors");
       const data = (await response.json()) as {
-        records?: Array<{ id: string; name: string; permission: string }>;
+        records?: Array<{ username: string; name: string; permission: string }>;
       };
-      setEditors(data.records ?? []);
+      setEditors(
+        (data.records ?? []).map((record) => ({
+          id: record.username,
+          name: record.name,
+          permission: record.permission,
+        })),
+      );
     } catch {
       setEditors([]);
     }
   };
 
-  const updateEditor = async (action: "add" | "remove", id: string, name = "") => {
+  const updateEditor = async (
+    action: "add" | "remove",
+    username: string,
+    name = "",
+    password = "",
+  ) => {
     const response = await fetch("/api/admin/report-editors", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, id, name }),
+      body: JSON.stringify({ action, username, name, password }),
     });
     const data = (await response.json()) as {
-      records?: Array<{ id: string; name: string; permission: string }>;
+      records?: Array<{ username: string; name: string; permission: string }>;
       error?: string;
     };
+
+    const submitLogin = async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setResult("");
+      try {
+        const response = await fetch("/api/auth/report/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: loginUsername,
+            password: loginPassword,
+          }),
+        });
+        const data = (await response.json()) as { ok?: boolean; error?: string };
+        if (!response.ok) throw new Error(data.error || "تعذر تسجيل الدخول");
+        setLoginOpen(false);
+        setLoginPassword("");
+        window.location.reload();
+      } catch (error) {
+        setResult(error instanceof Error ? error.message : "تعذر تسجيل الدخول");
+      }
+    };
+
     if (!response.ok) throw new Error(data.error || "تعذر تحديث المحررين");
-    setEditors(data.records ?? []);
+    setEditors(
+      (data.records ?? []).map((record) => ({
+        id: record.username,
+        name: record.name,
+        permission: record.permission,
+      })),
+    );
   };
 
   const closeForm = () => {
@@ -258,15 +302,79 @@ function ReportsView({ page }: { page: SheetPage }) {
               <Plus className="size-5" aria-hidden />
             </button>
           ) : (
-            <a
-              href="/api/auth/discord/login"
+            <button
+              type="button"
+              onClick={() => setLoginOpen(true)}
               className="rounded-sm border border-primary/40 px-3 py-2 text-xs font-bold text-primary"
             >
-              تسجيل دخول Discord
-            </a>
+              تسجيل الدخول
+            </button>
           )}
         </div>
       </div>
+
+      {loginOpen ? (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <form
+            onSubmit={submitLogin}
+            className="w-full max-w-md rounded-lg border border-primary/30 bg-card p-5 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold text-primary">دخول محرري التقارير</p>
+                <h2 className="mt-1 text-xl font-black">اسم المستخدم وكلمة المرور</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLoginOpen(false)}
+                className="grid size-9 place-items-center rounded-sm border border-border text-muted-foreground"
+                aria-label="إغلاق تسجيل الدخول"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+            <div className="mt-5 grid gap-4">
+              <label className="grid gap-2 text-sm font-semibold">
+                اسم المستخدم
+                <input
+                  value={loginUsername}
+                  onChange={(event) => setLoginUsername(event.target.value)}
+                  autoComplete="username"
+                  className="h-11 rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                />
+              </label>
+              <label className="grid gap-2 text-sm font-semibold">
+                كلمة المرور
+                <input
+                  type="password"
+                  value={loginPassword}
+                  onChange={(event) => setLoginPassword(event.target.value)}
+                  autoComplete="current-password"
+                  className="h-11 rounded-md border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
+                />
+              </label>
+            </div>
+            {result ? (
+              <p
+                className="mt-4 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400"
+                role="status"
+              >
+                {result}
+              </p>
+            ) : null}
+            <button
+              type="submit"
+              className="mt-5 h-11 w-full rounded-sm bg-primary text-sm font-black text-primary-foreground"
+            >
+              دخول
+            </button>
+          </form>
+        </div>
+      ) : null}
 
       {adminOpen ? (
         <div
@@ -289,12 +397,11 @@ function ReportsView({ page }: { page: SheetPage }) {
                 <X className="size-4" aria-hidden />
               </button>
             </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <input
-                value={editorId}
-                onChange={(event) => setEditorId(event.target.value)}
-                placeholder="Discord User ID"
-                inputMode="numeric"
+                value={editorUsername}
+                onChange={(event) => setEditorUsername(event.target.value)}
+                placeholder="اسم المستخدم"
                 className="h-11 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
               />
               <input
@@ -303,13 +410,21 @@ function ReportsView({ page }: { page: SheetPage }) {
                 placeholder="اسم المحرر"
                 className="h-11 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
               />
+              <input
+                type="password"
+                value={editorPassword}
+                onChange={(event) => setEditorPassword(event.target.value)}
+                placeholder="كلمة مرور جديدة"
+                className="h-11 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+              />
               <button
                 type="button"
                 onClick={() =>
-                  void updateEditor("add", editorId, editorName)
+                  void updateEditor("add", editorUsername, editorName, editorPassword)
                     .then(() => {
-                      setEditorId("");
+                      setEditorUsername("");
                       setEditorName("");
+                      setEditorPassword("");
                     })
                     .catch((error: unknown) =>
                       setResult(error instanceof Error ? error.message : "تعذر الإضافة"),
